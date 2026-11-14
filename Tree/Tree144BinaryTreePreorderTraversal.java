@@ -4,8 +4,13 @@ import java.util.*;
 
 public class Tree144BinaryTreePreorderTraversal {
 
-    class preorderTraversalFeb2022 {
+    class Solution {
         final List<Integer> recursiveList = new ArrayList<>();
+
+        /**
+         * 下面2017年lintcode tree 66BinaryTreePreorderTraversal 和我2026写的一样，
+         * 都用了一个返回void的helper，都没有2022这个精炼
+         */
         public List<Integer> recursive(TreeNode root) {
             if (root == null) {
                 return recursiveList;
@@ -16,6 +21,11 @@ public class Tree144BinaryTreePreorderTraversal {
             return recursiveList;
         }
 
+        /**
+         * 2017感慨：7/30/2017 还是不会写, 看来要死记硬背了
+         * 2022 Feb 似乎写的也很顺当
+         * 2026年瞬间写出
+         */
         public List<Integer> stack(TreeNode root) {
             List<Integer> output = new ArrayList<>();
             if (root == null) {
@@ -38,6 +48,7 @@ public class Tree144BinaryTreePreorderTraversal {
 
         /**
          * Approach 2: Morris traversal
+         * 2026直接放弃
          * https://www.youtube.com/watch?v=wGXB9OWhPTg
          */
         public List<Integer> Morris(TreeNode root) {
@@ -67,33 +78,7 @@ public class Tree144BinaryTreePreorderTraversal {
         }
     }
 
-    /**
-     * Created by Administrator on 2017/7/30.
-     */
     public static class LintTree66BinaryTreePreorderTraversal {
-        /**
-         * 7/30/2017 还是不会写, 看来要死记硬背了
-         */
-        public ArrayList<Integer> preorderTraversal(LintCode.Binary.Tree.TreeNode root) {
-            ArrayList<Integer> results = new ArrayList<>();
-            if (root == null) {
-                return results;
-            }
-            Stack<LintCode.Binary.Tree.TreeNode> stack = new Stack<>();
-            stack.push(root);
-            while(!stack.isEmpty()) {
-                LintCode.Binary.Tree.TreeNode tn = stack.pop();
-                results.add(tn.val);
-                if (tn.right != null) {
-                    stack.push(tn.right);
-                }
-                if (tn.left != null) {
-                    stack.push(tn.left);
-                }
-            }
-            return results;
-        }
-
         public class Recursive {
             public ArrayList<Integer> preorderTraversal(TreeNode root) {
                 ArrayList<Integer> results = new ArrayList<>();

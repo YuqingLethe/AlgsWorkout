@@ -6,6 +6,9 @@ import java.util.*;
 
 public class Tree112PathSum {
 
+    /**
+     * 2020， 2021， 2026 recursive都一样
+     */
     class Recursive {
         public boolean hasPathSum2021(TreeNode root, int targetSum) {
             //忘記corner case root == null
@@ -15,50 +18,44 @@ public class Tree112PathSum {
             if (root.left == null && root.right == null && root.val == targetSum) {
                 return true;
             }
-            // 以下代碼完全可以優化的!! 只有true的時候return, false的時候繼續怎麼辦? 用OR!!!!
-//         if (root.left != null) {
-//             int sum = targetSum - root.val;
-//             if(hasPathSum(root.left, sum)) {
-//                 return true;
-//             }
-//         }
-//         if (root.right != null) {
-//             int sum = targetSum - root.val;
-//             if (hasPathSum(root.right, sum)) {
-//                 return true;
-//             }
-//         }
             return hasPathSum2021(root.left, targetSum - root.val) || hasPathSum2021(root.right, targetSum - root.val);
         }
-        /**
-         * 这是2020年的想法，思路很顺：1. 先写root node的逻辑，currSum是Sum减去root.val，左右子树两个if
-         * 2. 再想leaf node的逻辑，如果当前val和sum相等
-         * 漏掉了：如果root == null这个逻辑。在我的left note里面其实不会有这个，但不排除整个空树。
-         */
-        public boolean hasPathSum2020(TreeNode root, int sum) {
-            if (root == null) {
-                return false;
-            }
-            if (sum == root.val && root.left == null && root.right == null) {
-                return true;
-            }
-            TreeNode currNode = root;
-            int currSum = sum - currNode.val;
-
-            if (currNode.left != null && hasPathSum2020(currNode.left, currSum)) {
-                return true;
-            } else if (currNode.right != null && hasPathSum2020(currNode.right, currSum)) {
-                return true;
-            }
-            return false;
-        }
     }
-    class iteration {
+    class Iterative {
+
+        /**
+         * 2026 还不如2020和2021
+         * 1. 突破卡点（遍历策略）：原本卡住是因为总想判断当前节点的另一个子节点有没有被访问/入栈，试图手动控制回溯时机。
+         * 看了答案才发现，只要把非空的左右子节点都无脑压栈即可，不需要刻意维持某种遍历规律。
+         * 2. 状态绑定（核心机制）：
+         * 同时，入栈的对象必须把节点和截至该节点的累计路径和（currentSum）绑定在一起。因为栈里同时存了多条分支的待访问节点，
+         * 单靠一个全局的 currSum 做加减根本无法准确追踪（回溯时不知道该减去多少）。
+         * 3. 本质总结（架构对比）：换句话说，这种迭代法不是靠栈的弹出顺序来隐式维护（maintain）一条动态路径，
+         * 而是让每个入栈节点自带当前的路径和快照，从而把路径状态（state）独立固化在每个元素里。
+         * 4. 一个技巧，不需要创建新的class=TreeNode+Sum，只需写两个stack即可
+         */
         /**
          * 20211110
          * 1. 因爲targetSum根據node的去留改變, 所以直接也放在stack屬性裏面, 或者sum另外建立一個stack
          * 2. iteration即便DFS也要遇到node就把左右孩子都加進stack裏面
          */
+        /**
+         * 2020
+         * My Original Thoughts
+         * https://leetcode.com/problems/path-sum/discuss/36519/My-Java-solutions-using-Recursion-and-Iteration-(Queue-and-Stack)
+         *
+         * 20200316又没写出来这个。写出来的思路有:
+         * 1. 先判断叶子节点左右都是null的条件
+         * 2. 需要一个TreeNode Stack来帮助trace父节点 2026这一点都没想到！！！！
+         * 难点(没想明白的）
+         * 1. 怎样得知我们已经遍历了左节点还是右节点？还需要一个boolean stack来告诉我们吗？
+         *      答：并不用，要搞清楚每个stack到底装什么，每个节点判断完毕不是path就挨个pop，左右不用管，
+         * 2. 什么是终结条件？
+         *     答： 终结条件和中间的memory设计有关。但主旨是treenode里面还有，说明还有可能的path，所以不结束。
+         * 3. 需要sum stack吗？还是只需要记录当前的值？
+         *     答：sum stack的用法要根据node stack的用法来决定
+         */
+
         public boolean useStack(TreeNode root, int targetSum) {
             if (root == null) {
                 return false;
@@ -87,52 +84,6 @@ public class Tree112PathSum {
 
             }
             return false;
-        }
-
-        /**
-         * 2020
-         * My Original Thoughts
-         * https://leetcode.com/problems/path-sum/discuss/36519/My-Java-solutions-using-Recursion-and-Iteration-(Queue-and-Stack)
-         *
-         * 20200316又没写出来这个。写出来的思路有:
-         * 1. 先判断叶子节点左右都是null的条件
-         * 2. 需要一个TreeNode Stack来帮助trace父节点
-         * 难点(没想明白的）
-         * 1. 怎样得知我们已经遍历了左节点还是右节点？还需要一个boolean stack来告诉我们吗？
-         *      答：并不用，要搞清楚每个stack到底装什么，每个节点判断完毕不是path就挨个pop，左右不用管，
-         * 2. 什么是终结条件？
-         *     答： 终结条件和中间的memory设计有关。但主旨是treenode里面还有，说明还有可能的path，所以不结束。
-         * 3. 需要sum stack吗？还是只需要记录当前的值？
-         *     答：sum stack的用法要根据node stack的用法来决定。
-         *     如果解法A则必须用stack，因为每个sum stack存的是走这个path的substraction
-         *     如果解法B则强烈建议用stack但不强制，因为不断地减加容易乱，不如和node stack一起pop push看得明白。
-         */
-        public boolean hasPathSumStack2020(TreeNode root, int sum) {
-            if (root == null) {
-                return false;
-            }
-            Stack<TreeNode> nodeStack = new Stack<TreeNode>();
-            Stack<Integer> numbers = new Stack<Integer>();
-            nodeStack.push(root);
-            numbers.push(sum); //注意点A 注意这里，每个节点存的是当前节点及以下的和！
-
-            while (!nodeStack.isEmpty()) {
-                TreeNode currNode = nodeStack.pop();
-                Integer currSum = numbers.pop() - currNode.val; //注意点A
-                if (currSum == 0 && currNode.left == null && currNode.right == null) {
-                    return true;
-                }
-                if (currNode.left != null) {
-                    nodeStack.push(currNode.left);
-                    numbers.push(currSum);//注意点A
-                }
-                if (currNode.right != null) {
-                    nodeStack.push(currNode.right);
-                    numbers.push(currSum);
-                }
-            }
-            return false;
-
         }
 
         /**
@@ -170,7 +121,7 @@ public class Tree112PathSum {
     /**
      * 20211110 第一思路竟然和2020年一樣, 感覺不需要左右節點都進stack.結果沒做出來.直到找到下面代碼纔知道那樣有多麻煩
      * https://leetcode.com/problems/path-sum/discuss/36440/non-recursive-using-two-stacks-java
-     *
+     * 2026懒得看了
      */
     static class iterationLoadLeftChildOnly {
         public static void main(String[] args) {
@@ -225,52 +176,6 @@ public class Tree112PathSum {
         private static void print(Stack<TreeNode> treeStack, Stack<Integer> integerStack) {
             TreeNode.printTreeNodeStack(treeStack);
             PrintDataStructure.printIntegerStack(integerStack);
-        }
-    }
-
-
-    public static class Lint376BinaryTreePathSum_June2017 {
-        /**
-         * 2017/6/16 答案上处理方法有两个不同,大致思路是一样的 http://www.jiuzhang.com/solution/binary-tree-path-sum/
-         * 一是用sum来比较和target大小
-         * 二是左右节点在进入helper之前就先加入list里面了.
-         * @param root the root of binary tree
-         * @param target an integer
-         * @return all valid paths
-         */
-        public List<List<Integer>> binaryTreePathSum(TreeNode root, int target) {
-            List<List<Integer>> results = new ArrayList<>();
-            if (root == null) {
-                return results;
-            }
-            ArrayList<Integer> list = new ArrayList<>();
-            helper(root, target, list, results);
-            return results;
-        }
-        private void helper(TreeNode root,
-                            int target,
-                            ArrayList<Integer> list,
-                            List<List<Integer>> results) {
-            if (root.left == null && root.right == null) {
-                //这个想法是对的, 不能等target为0再加入results, 那样左右节点会加两次
-                if (target == root.val) {
-                    list.add(root.val);
-                    results.add(new ArrayList<Integer>(list));
-                    list.remove(list.size() - 1); //每次add进list里面后都要删掉, 即便print进了results里面也要记得删除
-                }
-                return;
-            }
-            // if (target < root.val) {  //这个不能有, 万一节点有负数呢!!!!!
-            //     return;
-            // }
-            list.add(root.val);
-            if (root.left != null)  {
-                helper(root.left, target - root.val, list, results);
-            }
-            if (root.right != null)  {
-                helper(root.right, target - root.val, list, results);
-            }
-            list.remove(list.size() - 1);
         }
     }
 }

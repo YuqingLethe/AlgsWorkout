@@ -120,43 +120,89 @@ public class Tree102BinaryTreeLevelOrderTraversal {
         }
 
         /**
-         * 6/20/2017 BFS iterative with dummy node
-         * With Special TreeNode to tell current level
+         * Iterative with Dummy Node as divider
          */
-        public ArrayList<ArrayList<Integer>> levelOrderBFS2(TreeNode root) {
-            Queue<TreeNode> q = new LinkedList<>();
-            ArrayList<ArrayList<Integer>> results = new ArrayList<>();
-            if (root == null) {
+        class Solution {
+            /**
+             * 6/20/2017 BFS iterative with dummy node 回头看tn这个naming看得我很不舒服，sp也不懂啥意思
+             * With Special TreeNode to tell current level
+             */
+            public ArrayList<ArrayList<Integer>> levelOrderBFS2(TreeNode root) {
+                Queue<TreeNode> q = new LinkedList<>();
+                ArrayList<ArrayList<Integer>> results = new ArrayList<>();
+                if (root == null) {
+                    return results;
+                }
+
+                q.add(root);
+                TreeNode sp = new TreeNode(-1); //use as a divider of each level
+                q.add(sp);
+                ArrayList<Integer> intList = new ArrayList<>();
+
+                while (!q.isEmpty()) {
+                    TreeNode tn = q.poll();
+                    if (tn == sp) {
+                        results.add(intList);
+                        if (q.peek() == null) {
+                            break;
+                        }
+                        intList = new ArrayList<>();
+                        q.add(sp);
+                        continue;
+                    }
+                    if (tn.left != null) {
+                        q.add(tn.left);
+                    }
+                    if (tn.right != null) {
+                        q.add(tn.right);
+                    }
+                    //一个q 一个intList, 一个在if里面加, 所以root要提前加入, 一个pop之后再加, 所以在while里面
+                    intList.add(tn.val);
+                }
                 return results;
             }
 
-            q.add(root);
-            TreeNode sp = new TreeNode(-1); //use as a divider of each level
-            q.add(sp);
-            ArrayList<Integer> intList = new ArrayList<>();
+            /**
+             * 2026 Naming Convension明显好多了，也不纠结null check复用已经init的variable了。
+             * 但是遇到null增加null的时候要判断q的size。不然最后一层结束后陷入死循环！！！
+             * 而且这个方法最后一层结束后也会有dummy在那里！
+             */
+            public List<List<Integer>> levelOrder(TreeNode root) {
+                if (root == null) { // 之前忘了。。。
+                    return new ArrayList<>();
+                }
 
-            while (!q.isEmpty()) {
-                TreeNode tn = q.poll();
-                if (tn == sp) {
-                    results.add(intList);
-                    if (q.peek() == null) {
-                        break;
+                Queue<TreeNode> q = new LinkedList<>();
+                q.add(root);
+                q.add(null);
+
+
+                List<Integer> currList = new ArrayList<>();
+                List<List<Integer>> answer = new ArrayList<>();
+
+                while (!q.isEmpty()) {
+                    TreeNode curr = q.poll();
+                    if (curr == null) { // level deliminator
+                        answer.add(currList);
+                        currList = new ArrayList<>();
+                        if (!q.isEmpty()) { // 注意这个很重要，只有空的时候才加，否则poll为空会返回null
+                            q.add(null);
+                        }
+                        continue;
                     }
-                    intList = new ArrayList<>();
-                    q.add(sp);
-                    continue;
+                    currList.add(curr.val);
+                    if (curr.left != null) {
+                        q.add(curr.left);
+                    }
+                    if (curr.right != null) {
+                        q.add(curr.right);
+                    }
                 }
-                if (tn.left != null) {
-                    q.add(tn.left);
-                }
-                if (tn.right != null) {
-                    q.add(tn.right);
-                }
-                //一个q 一个intList, 一个在if里面加, 所以root要提前加入, 一个pop之后再加, 所以在while里面
-                intList.add(tn.val);
+                // 最后其实也有null，因此最后一个level list已经被加入answer了
+                return answer;
             }
-            return results;
         }
+
     }
 
 
