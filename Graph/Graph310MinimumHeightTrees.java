@@ -1,9 +1,6 @@
 package Graph;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 /**
  * A tree is an undirected graph in which any two vertices are connected by exactly one path.
@@ -47,32 +44,30 @@ import java.util.Set;
 public class Graph310MinimumHeightTrees {
     /**
      * Crib answer
-     * Aug 2022
+     * Aug 2022, 2026看了答案自己写了一遍，50min
      */
-    class Topological_Sorting {
+    class Topology_Check_answer_2026 {
         public List<Integer> findMinHeightTrees(int n, int[][] edges) {
             if (n < 2) {
-                List<Integer> res = new ArrayList<>();
-                for (int i = 0; i < n; ++i) {
-                    res.add(i);
+                ArrayList<Integer> answer = new ArrayList<>();
+                for (int i = 0; i < n; i ++) {
+                    answer.add(i);
                 }
-                return res;
+                return answer;
             }
-            // Build the graph with the adjacency list
-            ArrayList<Set<Integer>> neighbors = new ArrayList<>();
-            for (int i = 0; i < n; ++i) {
+            // Build the neighbors
+            List<Set<Integer>> neighbors = new ArrayList<>();
+            for (int i = 0; i < n; i ++) { // 先创建n个set
                 neighbors.add(new HashSet<Integer>());
             }
-            for (int[] edge : edges) {
-                int node1 = edge[0];
-                int node2 = edge[1];
-                neighbors.get(node1).add(node2);
-                neighbors.get(node2).add(node1);
+            for(int i = 0; i < edges.length; i ++) {
+                neighbors.get(edges[i][0]).add(edges[i][1]);
+                neighbors.get(edges[i][1]).add(edges[i][0]);
             }
 
-            // Initielize the first layer of leaves
-            ArrayList<Integer> leaves = new ArrayList<>();
-            for (int i = 0; i < n; ++i) {
+            // Find the outest leaves
+            Set<Integer> leaves = new HashSet<>(); // 虽然本质是set但是用list免去最后的转化！
+            for (int i = 0; i < n; i ++) {
                 if (neighbors.get(i).size() == 1) {
                     leaves.add(i);
                 }
@@ -81,22 +76,42 @@ public class Graph310MinimumHeightTrees {
             // Trim the leaves until reaching the centroids
             int remainingNodes = n;
             while (remainingNodes > 2) {
-                remainingNodes -= leaves.size();
-                ArrayList<Integer> newLeaves = new ArrayList<>();
+                remainingNodes -= leaves.size(); // 不需在neighbors标记删除的node，只需要遍历即将删除的节点即可
+                Set<Integer> newLeaves = new HashSet<>();
 
-                // remove current leaves along with edge
-                for (Integer leaf : leaves) {
-                    // The only neighbor left for the leaf node
-                    Integer neighbor = neighbors.get(leaf).iterator().next();
-                    // remove the edge along with the leave node
-                    neighbors.get(neighbor).remove(leaf);
-                    if (neighbors.get(neighbor).size() == 1) {
-                        newLeaves.add(neighbor);
+                for (Integer leaf: leaves) {
+                    Iterator<Integer> it = neighbors.get(leaf).iterator();
+                    Integer otherNode = it.next();
+                    neighbors.get(otherNode).remove(leaf);
+
+                    if (neighbors.get(otherNode).size() == 1) {
+                        newLeaves.add(otherNode);
                     }
                 }
                 leaves = newLeaves;
             }
-            return leaves;
+            // 下面的不需哟啊，最后一层就是new leaves这个性质要记得！！
+            // List<Integer> result = new ArrayList<>();
+            // for (int i = 0; i < n; i ++) {
+            //     if (neighbors.get(i).size() != 1) {
+            //         result.add(i);
+            //     }
+            // }
+            return new ArrayList<>(leaves); // 我忘记了最后剩下的就是centroids
+        }
+
+        /**
+         * 这个是我之前错误想法，用null set在neighbors里面标记被删了，很不划算，因为每次都要check null。
+         * 其实我们只需要track new leaves就行了。因为最后一层centroids就是newLeaves
+         */
+        private int countSizeOfNeighbors(List<Set<Integer>> neighbors, int n) {
+            int numOfRemoved = 0;
+            for (int i = 0; i < n; i ++) {
+                if (neighbors.get(i) == null) {
+                    numOfRemoved ++;
+                }
+            }
+            return n - numOfRemoved;
         }
     }
 }
