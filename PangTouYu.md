@@ -574,7 +574,7 @@ LeetCode的Solution和discussion以及中文网站的各种博客已经足够查
 
 
 #### 朴素二分法：
-- [<font color="#9370F7"> 704. Binary Search </font>](https://leetcode.com/problems/binary-search/)
+- [<font color="#9370F7"> 704. Binary Search </font>](https://leetcode.com/problems/binary-search/)Easy20261114
 - [34. Find First and Last Position of Element in Sorted Array](https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/)
 - [702. Search in a Sorted Array of Unknown Size](https://leetcode.com/problems/search-in-a-sorted-array-of-unknown-size/)
 - [<font color="#228B22"> 153. Find Minimum in Rotated Sorted Array </font>](https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/)

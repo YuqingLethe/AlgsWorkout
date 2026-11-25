@@ -3,7 +3,7 @@ package Companies;
 import java.util.HashMap;
 import java.util.Scanner;
 
-public class CuisineAnswer {
+public class UKGCuisineAnswer {
 
     /**
      * 题目给的
@@ -118,7 +118,7 @@ public class CuisineAnswer {
     /**
      * 这是测试代码
      */
-    public class Solution {
+    public static class Solution {
         private static final Scanner INPUT_READER = new Scanner(System.in);
         private static final FoodFactory FOOD_FACTORY = FoodFactory.getFactory();
 

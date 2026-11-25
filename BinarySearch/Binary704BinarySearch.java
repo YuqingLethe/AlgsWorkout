@@ -48,7 +48,30 @@ public class Binary704BinarySearch {
                 return nums.length - 1;
             }
             return -1;
+        }
 
+        /**
+         * 我这种mid是取左的运算，以【1，2】taraget=2 为例子，永远不会到2.因此结尾查一下最后一个元素即可
+         */
+        public int search_LeanLeftCheckLastElement(int[] nums, int target) {
+            int lo = 0;
+            int hi = nums.length - 1;
+            while (lo < hi) {
+                int mid = lo + (hi - lo)/2;
+                // System.out.println("low=" + lo + "mid=" + mid);
+                if (nums[mid] == target) {
+                    return mid;
+                }
+                if (nums[mid] < target) {
+                    lo = mid + 1;
+                } else {
+                    hi = mid;
+                }
+            }
+            if (lo == hi && nums[lo] == target) {
+                return lo;
+            }
+            return -1;
         }
     }
 

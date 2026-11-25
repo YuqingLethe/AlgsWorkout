@@ -35,7 +35,7 @@ public class Tree98ValidateBinarySearchTree {
             if (max != null && root.val >= max) {
                 return false;
             }
-            return isValidBST_AI(root.left, min, root.val) && isValidBST(root.right, root.val, max);
+            return isValidBST_AI(root.left, min, root.val) && isValidBST_AI(root.right, root.val, max);
         }
 
         /**
@@ -148,12 +148,12 @@ public class Tree98ValidateBinarySearchTree {
          * Fail case: [2147483647] 因此min和max最好用null或者Long
          * Improvement: 既然要check min & max null check,不如直接把root的null也check了
          */
-        public boolean isValidBST2026(TreeNode root) {
-            TreeNode curr = root;
-            Integer min = null; // 仔细看题目边界 -231 <= Node.val <= 231 - 1
-            Integer max = null;
-            return isValidBST(root, min, max);
-        }
+//        public boolean isValidBST2026(TreeNode root) {
+//            TreeNode curr = root;
+//            Integer min = null; // 仔细看题目边界 -231 <= Node.val <= 231 - 1
+//            Integer max = null;
+//            return isValidBST2026(root, min, max);
+//        }
 
     }
 
