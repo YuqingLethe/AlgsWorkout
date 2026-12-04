@@ -98,11 +98,45 @@ public class Matrix200NumberOfIslands {
             dfs(r, c - 1);
             dfs(r, c + 1);
         }
-
     }
 
     /**
-     * Crib answer July 2022
+     * 2026 一开始思路不明确， 后来觉得也很顺。todo：练习union find
+     * 注意我还有 UnionFind200NumberOfIslands这个文件
+     */
+    class dfs2026 {
+        final int[][] directions = new int[][]{{0,1},{1,0},{0,-1},{-1,0}};
+        public int numIslands(char[][] grid) {
+            final int x = grid.length;
+            final int y = grid[0].length;
+            boolean[][] visited = new boolean[x][y];
+            int count = 0;
+
+            for (int i = 0; i < x; i ++) {
+                for (int j = 0; j < y; j ++) {
+                    if (!visited[i][j] && grid[i][j] == '1') {
+                        dfs(i, j, visited, grid);
+                        count ++;
+                    }
+                }
+            }
+            return count;
+        }
+
+        private void dfs(int i, int j, boolean[][] visited, char[][] grid) {
+            if (i < 0 || i >= grid.length || j < 0 || j >= grid[0].length
+                    || grid[i][j] == '0' || visited[i][j]) {
+                return;
+            }
+            visited[i][j] = true;
+            for (int dir = 0; dir < 4; dir++) {
+                dfs(i + directions[dir][0], j + directions[dir][1], visited, grid);
+            }
+        }
+    }
+
+    /**
+     * Crib answer July 2022。这个改变了原来grid的值用来作为visited的tracking，不太推荐
      */
     class BFS {
         int rows;

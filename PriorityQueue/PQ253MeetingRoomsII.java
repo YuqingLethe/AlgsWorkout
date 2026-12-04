@@ -1,6 +1,9 @@
 package PriorityQueue;
 
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.PriorityQueue;
 
 public class PQ253MeetingRoomsII {
     /**
@@ -37,5 +40,46 @@ public class PQ253MeetingRoomsII {
             }
             return room;
         }
+    }
+
+    /**
+     * 2026 和上面的meeting一样，只不过用Sort by start time and PQ by end time实现
+     */
+    public class Lint391FlightsCount_2026 {
+        public class Interval {
+          int start, end;
+          Interval(int start, int end) {
+              this.start = start;
+              this.end = end;
+          }
+        }
+        /**
+         * @param airplanes: An interval array
+         * @return: Count of airplanes are in the sky.
+         */
+        public int countOfAirplanes(List<Interval> airplanes) {
+            if (airplanes == null || airplanes.isEmpty()) {
+                return 0;
+            }
+
+            // write your code here
+            Collections.sort(airplanes, (a, b) -> (a.start - b.start));
+
+            PriorityQueue<Interval> pq = new PriorityQueue<>(
+                    (a, b) -> Integer.compare(a.end, b.end)
+            );
+            int maxFlightNum = 0;
+            for (int i = 0; i < airplanes.size(); i ++) {
+                Interval curr = airplanes.get(i);
+                if (!pq.isEmpty() && pq.peek().end <= curr.start) {
+                    pq.poll();
+                }
+                pq.offer(curr);
+                maxFlightNum = Math.max(maxFlightNum, pq.size());
+            }
+            return maxFlightNum;
+        }
+
+
     }
 }
