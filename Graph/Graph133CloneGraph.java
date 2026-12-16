@@ -58,7 +58,7 @@ public class Graph133CloneGraph {
     /**
      * 看了答案才想起来可以这么干，自己写错的地方有：
      * 1. 一旦visited过了就不需要再次创建了，第二个if missed导致stack overflow
-     * 2. for循环里面之前加了个visited的判断结果忘了写else了，导致没有visisted过的会被添加两次。
+     * 2. for循环里面之前加了个visited的判断结果忘了写else了，导致没有visited过的会被添加两次。
      *    但其实如果主block里里面visited已经return，for循环里也不需要判断visited了遂删除。
      */
     class DFS2026 {

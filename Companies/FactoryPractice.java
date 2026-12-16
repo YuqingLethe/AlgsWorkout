@@ -131,8 +131,9 @@ public class FactoryPractice {
 
         /** 从这里开始写 */
         static class Email implements Notification {
+
             @Override
-            String send (String message) {
+            public String send (String message) {
                 return message;
             }
         }
@@ -140,9 +141,9 @@ public class FactoryPractice {
             private final static NotificationFactory INSTANCE = new NotificationFactory();
 
             NotificationFactory() {
-                if (INSTANCE != null) {
-                    throw new Exception("Singleton!");
-                }
+//                if (INSTANCE != null) {
+//                    throw new Exception("Singleton!");
+//                }
             }
             public static NotificationFactory getInstance() {
                 if (INSTANCE != null) {
